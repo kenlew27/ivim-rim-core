@@ -1,0 +1,18 @@
+# Publish source by explicit selection. Keep all local data and outputs untracked.
+*
+!/.gitignore
+!/.gitattributes
+!/LICENSE
+!/README.md
+!/requirements.txt
+!/paired_ivim.py
+!/plot_figures.py
+!/paired_analysis.py
+!/signed_rank.py
+!/demo.py
+!/src/
+!/src/*.py
+!/docs/
+!/docs/*.md
+!/tests/
+!/tests/test_*.py
