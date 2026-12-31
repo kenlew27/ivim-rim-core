@@ -1,0 +1,4 @@
+# Python 3.12. No PyTorch, checkpoints or challenge inputs.
+numpy==2.5.5
+scipy==1.18.1
+pypdf==6.21.4

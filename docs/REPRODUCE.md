@@ -2,6 +2,20 @@
 
 Run commands from the project root in a private working copy. Use Python 3.12 and the packages in [requirements.txt](../requirements.txt). The CPU verification used Windows and PyTorch 2.11.0. CUDA training requires an appropriate PyTorch build. Store data outside version control. Use only trusted local files. Some training and audit scripts write caches, output tables, fitted weights and per-slice values.
 
+## Result guide
+
+| Result | Input and entry point |
+| --- | --- |
+| S1 Table N | Independent analytical signals. [CPU guide](INDEPENDENT.md). |
+| Table 1, Fig 1 and S1 Figs F to H | Encoder ranges and architectures in src/PIA.py. Use plot_figures.py. |
+| Fig 2 and S1 Table I, panels E to G, I and J | Authorized inputs and original weights. Use paired_ivim.py. |
+| S1 Table I, panel K | Same inputs and weights. Use paired_draws.py for five noise draws. |
+| Table 2 and S1 Table J | Same inputs and weights. Use paired_patterns.py. |
+| S1 Table B, Table I panels D and H and Fig K | Stored sensitivity fits and evaluation outputs. See Training and sensitivity. |
+| S1 Tables A and C to E, K to M and Figs A to D, I, J, L | Benchmark records and timing summaries. See Benchmark and Statistics and figures. |
+| S1 Fig E | Chosen values. Run demo.py. |
+| S1 Tables F to H, Table I panels A to C and S2 | Private comparison files. See COMPARATORS.md, paired_analysis.py and signed_rank.py. |
+
 ## Inputs and calibration
 
 Point `PIA_DATA_DIR` to a directory containing the original four-digit case filenames. The partitions are slices 0001–0600 for training, 0601–0800 for validation and 0801–1000 for internal testing. These are slice-level partitions. Source-volume identifiers were unavailable, so related anatomy across partitions cannot be ruled out.
@@ -32,6 +46,17 @@ python paired_ivim.py --data "$env:PIA_DATA_DIR" --checkpoints "D:\private\origi
 ```
 
 This CPU command reports aggregate JSON. For each encoder the analysis pairs the same anatomy and noise before and after refinement. A discrepancy requires lower tumor D* relative RMSE and higher absolute error in recovering the reference rim-minus-core difference on the same slice. Additional checks use RMSE in physical units or require at least ten pixels in both regions. The Wilson intervals assume independent slices. Conservative bounds allow up to three slices per independent volume. Bootstrap intervals use 10,000 whole-slice resamples.
+
+## Five draws and tumor patterns
+
+Run from this repository with PIA_DATA_DIR and PIA_AVG_S0 set as above. Use an authorized private environment and a fresh output path. Only aggregate summaries are written. Keep them private.
+
+~~~powershell
+python paired_draws.py --data "$env:PIA_DATA_DIR" --checkpoints "D:\private\original-weights" > noise_summary.json
+python paired_patterns.py --data "$env:PIA_DATA_DIR" --checkpoints "D:\private\original-weights" --out patterns.json
+~~~
+
+The draw offsets are 0, 100, 200, 300 and 400 relative to the original noise seed per slice. No model is retrained. The pattern script checks its initial signal against the paired replay. Use median_natural for the reference row of Table 2, strength_75, strength_50, strength_25, width_1, width_2, graded_0.5, graded_1 and mixture for subsequent rows. The widths require a core at both widths. The five combined rows use signal mixing at half strength. For each model use absolute_physical_x1000.change and joint_n. The physical_joint_n field changes the contrast scale, while physical in paired_ivim.py changes the voxel metric.
 
 ## Training and sensitivity
 
@@ -75,14 +100,15 @@ See the [CPU protocol](REPLAY.md) for additional checks and [comparator protocol
 
 - `python signed_rank.py STUDY_ROOT OUTPUT_DIR` reconstructs the 104 signed-rank comparisons and writes `paired_tests.csv` to the chosen directory. It requires `results/evaluation_detailed.json`, `results/nlls_subset_results.json`, `results/ood_evaluation.json`, `runs/overnight_checks/network.json` and the paired CSVs, evaluation metadata and summary under `runs/direct_comparison/`. The three Bonferroni families contain 16, 72 and 16 comparisons.
 - `python paired_analysis.py INPUT_DIR OUTPUT_DIR` uses `noise_cases.csv`, `supplied_cases.csv` and `cpu_shift_cases.csv` in one private directory. The first two come from the comparator analyses. The third comes from the seed-42 shift replay. Keep the outputs private. Run Python with assertions enabled.
-- `python plot_figures.py --results RESULTS_DIR --summaries PRIVATE_JSON --out OUTPUT_DIR` draws Figs 1–6 and S1 Figs B and E. The results directory contains the three benchmark JSON files listed above. Omit both input flags to draw just the method schematic and worked example.
+- `python plot_figures.py --results RESULTS_DIR --summaries PRIVATE_JSON --out OUTPUT_DIR` draws Figs 1 and 2 and S1 Figs A to L with the inputs described below. The results directory contains the three benchmark JSON files listed above. Omit both input flags to draw the method schematic, architecture diagrams and worked example.
 
-For the private JSON file, provide three keys with the rounded quantities in S1. The ordering below is required. This file stays outside the public repository.
+For the private JSON file, provide four keys with the rounded quantities in S1. The ordering below is required. This file stays outside the public repository.
 
 | Key | Structure |
 | --- | --- |
 | `counts` | Three rows for relative RMSE, physical RMSE and relative RMSE with the region-size filter. Each row contains CNN then MLP pairs of numerator and denominator from Table I, panels E–G. |
 | `bias` | Four rows for rim before, rim after, core before and core after. Each row contains CNN then MLP pairs of mean and SD in units of 10⁻³ mm²/s from Table I, panel J. |
 | `gamma` | Two rows for CNN then MLP. Each row contains an array of three earlier sweep means, an array of three repeated sweep means, the original-order check and the original checkpoint. Use total test means at weights 2, 5 and 10 from Table B. |
+| `times` | Five CPU and GPU pairs in seconds for NLLS, MLP, CNN, refiner alone and refined CNN from S1 Table K. Use null for the absent NLLS GPU time. Omit this key to skip Fig C. |
 
 Typography and rendering can vary by platform. The figure reference environment used Arial. Numeric checks are more portable than image hashes.

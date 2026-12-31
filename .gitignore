@@ -16,3 +16,12 @@
 !/docs/*.md
 !/tests/
 !/tests/test_*.py
+!/requirements-cpu.txt
+!/paired_draws.py
+!/paired_patterns.py
+!/synthetic.py
+!/verify.py
+!/verify_report.py
+!/.github/
+!/.github/workflows/
+!/.github/workflows/cpu.yml

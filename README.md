@@ -4,6 +4,19 @@ Ken Lew and Batuhan Gundogdu
 
 This repository contains the analysis and training code for a simulation study of intravoxel incoherent motion (IVIM) MRI. It asks whether improving voxel accuracy also improves the estimated difference between a tumor's rim and core. It evaluates a multilayer perceptron and a convolutional encoder, each paired with a spatial refiner. Clinical performance was outside the scope of this study.
 
+## Verify the independent experiment on CPU
+
+Run from the repository root in a clean Python 3.12 environment.
+
+~~~text
+python -m pip install --only-binary=:all: -r requirements-cpu.txt
+python verify.py --out generated
+~~~
+
+This recreates S1 Table N from analytical IVIM signals, bounded least squares and two smoothing rules. It checks 1,152 fitted maps and 2,304 paired comparisons. No training, study data, cloud services or weights are involved. Omit the output option for a temporary run. [Protocol and column definitions](docs/INDEPENDENT.md).
+
+With local copies of Manuscript.docx and S1_Appendix.pdf, use `python verify.py --paper PATH_TO_FILES` to also check printed summaries. GitHub Actions uses only the independent experiment. To run every local test including neural interfaces, install requirements.txt and use `python verify.py --full`.
+
 ## Try the idea without study data
 
 With Python 3.12, run the following command from the repository root. It uses only the standard library.
@@ -22,7 +35,7 @@ python -m unittest discover -s tests -v
 python plot_figures.py
 ```
 
-With no study files, the figure script draws the model workflow and the two-region example. The tests construct their own inputs and initialize the networks locally. No test downloads data or requires a GPU.
+With no study files, the figure script draws the model workflow, architecture diagrams and the two-region example. The tests construct their own inputs and initialize the networks locally. No test downloads data or requires a GPU.
 
 ## Data and permissions
 
@@ -35,6 +48,8 @@ This source release excludes challenge files, images, case-level measurements, s
 **Keep study inputs and outputs private.** Use a private working directory. Do not attach images, scores, weights or generated files to GitHub issues, pull requests, releases or public logs. The ignore file is a convenience and cannot prevent intentional staging.
 
 ## Reproduce the analyses
+
+See the [result and file guide](docs/REPRODUCE.md#result-guide). The public scripts for S1 Tables I and J take the original calibration from an authorized local source. The results of those analyses cannot be inferred from the generated example.
 
 | Goal | Requirements | Entry point |
 | --- | --- | --- |
@@ -49,4 +64,4 @@ Exact replay depends on the original weights, whose redistribution rights remain
 
 ## Attribution
 
-The simulation framework and acquisition benchmark are described in the [challenge report by Hu and colleagues](https://doi.org/10.1002/mp.17998), [Graff’s digital breast phantom](https://doi.org/10.1117/12.2216312) and the [VICTRE study by Badano and colleagues](https://doi.org/10.1001/jamanetworkopen.2018.5474). The method builds on the [PIA framework](https://github.com/batuhan-gundogdu/PIA_IVIM). The independent IVIM-NEToptim adaptation follows [Kaandorp and colleagues](https://doi.org/10.1002/mrm.28852).
+The simulation framework and acquisition benchmark are described in the [challenge report by Hu and colleagues](https://doi.org/10.1002/mp.17998), [Graff’s digital breast phantom](https://doi.org/10.1117/12.2216312) and the [VICTRE study by Badano and colleagues](https://doi.org/10.1001/jamanetworkopen.2018.5474). The MLP adapts the Chicago implementation (batuhan-gundogdu, PIA_IVIM, PIA.py, revision fa73ac7ab4926ae6ae8f11e10038d8935dc94f66). The method builds on the [PIA framework](https://github.com/batuhan-gundogdu/PIA_IVIM). The independent IVIM-NEToptim adaptation follows [Kaandorp and colleagues](https://doi.org/10.1002/mrm.28852).
